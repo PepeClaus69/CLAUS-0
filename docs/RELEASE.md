@@ -40,3 +40,9 @@ This version does not ship model inference, agent orchestration, peer-to-peer ne
 3. Create a Git tag `v0.1.0` on the verified default-branch commit.
 4. Publish the GitHub release with the changelog as its release notes.
 5. Attach source archives if a separately packaged artifact is required.
+
+## Adversarial and first-run regression coverage
+
+The test suite exercises the actual CLI lifecycle from a clean temporary database: add, search, list, show, export, restore into a second database, verify, and delete. It also checks malformed API inputs, non-finite metadata, oversized confidence values, literal wildcard searches, Unicode case folding, conflicting import IDs, transaction rollback, tampered records, malformed stored JSON, and protection against exporting over the live database.
+
+The CI workflow additionally compiles the package and tests and invokes the installed `claus --version` entry point on each supported Python version.
