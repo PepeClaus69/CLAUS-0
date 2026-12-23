@@ -45,4 +45,4 @@ This version does not ship model inference, agent orchestration, peer-to-peer ne
 
 The test suite exercises the actual CLI lifecycle from a clean temporary database: add, search, list, show, export, restore into a second database, verify, and delete. It also checks malformed API inputs, non-finite metadata, oversized confidence values, literal wildcard searches, Unicode case folding, conflicting import IDs, transaction rollback, tampered records, malformed stored JSON, and protection against exporting over the live database.
 
-The CI workflow additionally compiles the package and tests and invokes the installed `claus --version` entry point on each supported Python version.
+The suite also round-trips 520 records (beyond the normal 500-result query page) and stress-tests 100 simultaneous writes from four independent SQLite connections. The CI workflow compiles the package and tests and invokes the installed `claus --version` entry point on each supported Python version.
