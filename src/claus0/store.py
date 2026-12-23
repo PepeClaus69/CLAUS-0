@@ -269,7 +269,10 @@ class Store:
                     raise StoreError("Export contains invalid tags.")
                 if not isinstance(clean["metadata"], dict):
                     raise StoreError("Export contains invalid metadata.")
-                expected = digest(self._record_payload(clean))
+                try:
+                    expected = digest(self._record_payload(clean))
+                except (TypeError, ValueError) as exc:
+                    raise StoreError(f"Export record {item['id']} contains non-JSON metadata.") from exc
                 if expected != item["content_sha256"]:
                     raise StoreError(f"Integrity check failed for record {item['id']}.")
                 existing = self.db.execute(
