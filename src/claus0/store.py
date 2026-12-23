@@ -216,8 +216,10 @@ class Store:
                 required = {"id", "kind", "title", "content", "created_at", "content_sha256"}
                 if not isinstance(item, dict) or not required.issubset(item):
                     raise StoreError("Export contains a malformed record.")
-                if item["kind"] not in KINDS or not item["title"] or not item["content"]:
-                    raise StoreError("Export contains an invalid record.")
+                if not all(isinstance(item[key], str) and item[key].strip() for key in ("id", "kind", "title", "content", "created_at", "content_sha256")):
+                    raise StoreError("Export contains invalid text fields.")
+                if item["kind"] not in KINDS:
+                    raise StoreError("Export contains an invalid record kind.")
                 clean = {
                     "id": item["id"], "kind": item["kind"], "title": item["title"],
                     "content": item["content"], "source_uri": item.get("source_uri"),
@@ -225,21 +227,36 @@ class Store:
                     "tags": item.get("tags", []), "metadata": item.get("metadata", {}),
                     "created_at": item["created_at"]
                 }
-                if clean["confidence"] is not None and not 0 <= clean["confidence"] <= 1:
+                if clean["source_uri"] is not None and not isinstance(clean["source_uri"], str):
+                    raise StoreError("Export contains an invalid source URI.")
+                if clean["source_label"] is not None and not isinstance(clean["source_label"], str):
+                    raise StoreError("Export contains an invalid source label.")
+                confidence = clean["confidence"]
+                if confidence is not None and (isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1):
                     raise StoreError("Export contains invalid confidence.")
+                if not isinstance(clean["tags"], list) or not all(isinstance(tag, str) for tag in clean["tags"]):
+                    raise StoreError("Export contains invalid tags.")
+                if not isinstance(clean["metadata"], dict):
+                    raise StoreError("Export contains invalid metadata.")
                 expected = digest(self._record_payload(clean))
                 if expected != item["content_sha256"]:
                     raise StoreError(f"Integrity check failed for record {item['id']}.")
-                cursor = self.db.execute(
-                    """INSERT OR IGNORE INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                existing = self.db.execute(
+                    "SELECT content_sha256 FROM records WHERE id=?", (clean["id"],)
+                ).fetchone()
+                if existing is not None:
+                    if existing["content_sha256"] != item["content_sha256"]:
+                        raise StoreError(f"Record ID conflict for {item['id']}; existing content differs.")
+                    continue
+                self.db.execute(
+                    """INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
                     (clean["id"], clean["kind"], clean["title"], clean["content"],
                      clean["source_uri"], clean["source_label"], clean["confidence"],
                      canonical_json(clean["tags"]), canonical_json(clean["metadata"]),
                      clean["created_at"], item["content_sha256"])
                 )
-                if cursor.rowcount:
-                    self._audit("record.imported", clean["id"], {"content_sha256": item["content_sha256"]})
-                    imported += 1
+                self._audit("record.imported", clean["id"], {"content_sha256": item["content_sha256"]})
+                imported += 1
         return imported
 
     def verify(self) -> dict[str, Any]:
