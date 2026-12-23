@@ -7,7 +7,7 @@ CLAUS-0 stores local notes, research, project decisions, and evidence metadata. 
 ## Safe use
 
 - Treat the database and exported files as private data.
-- On POSIX systems, CLAUS-0 creates its default data directory with mode 0700 and the database file with mode 0600. An explicitly selected parent directory remains under the operator's control.
+- On POSIX systems, CLAUS-0 creates or restricts the data directory selected by the default path or `CLAUS_HOME` to mode 0700, and sets the database file to mode 0600. With an explicit `--db` path, the database file is set to mode 0600; its parent directory remains under the operator's control.
 - Export files are created as private temporary files before atomic replacement; protect copied backups as sensitive data.
 - Do not store passwords, API keys, private keys, session cookies, or other credentials.
 - Review imported exports before trusting their contents.
