@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sqlite3
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -78,8 +81,25 @@ def run(args: argparse.Namespace) -> int:
             print("Deleted. The audit log retains only the record ID and deletion event.")
         elif args.command == "export":
             path = Path(args.path).expanduser()
+            if path.resolve() == store.path.resolve():
+                raise StoreError("Export destination cannot be the active database file.")
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(store.export_data(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            temporary_path = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    mode="w", encoding="utf-8", dir=path.parent,
+                    prefix=f".{path.name}.", suffix=".tmp", delete=False
+                ) as handle:
+                    temporary_path = Path(handle.name)
+                    json.dump(store.export_data(), handle, ensure_ascii=False, indent=2, allow_nan=False)
+                    handle.write("\n")
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temporary_path, path)
+            except Exception:
+                if temporary_path is not None:
+                    temporary_path.unlink(missing_ok=True)
+                raise
             print(f"Exported to {path}")
         elif args.command == "import":
             data = json.loads(Path(args.path).expanduser().read_text(encoding="utf-8"))
@@ -96,7 +116,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         raise SystemExit(run(args))
-    except (StoreError, OSError, json.JSONDecodeError) as exc:
+    except (StoreError, OSError, UnicodeError, sqlite3.Error, json.JSONDecodeError) as exc:
         parser.exit(2, f"claus: error: {exc}\n")
 
 
