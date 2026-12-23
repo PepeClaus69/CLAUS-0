@@ -202,8 +202,7 @@ class Store:
             where = " AND ".join(clauses)
             params = []
             for term in terms:
-                pattern = f"%{term}%"
-                params.extend([pattern, pattern, pattern])
+                params.extend([term, term, term])
             if kind:
                 where += " AND kind=?"
                 params.append(kind)
