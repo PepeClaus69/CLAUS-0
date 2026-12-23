@@ -147,6 +147,8 @@ class StoreTests(unittest.TestCase):
             changed["id"] = existing["id"]
             from claus0.store import digest
             changed["content_sha256"] = digest(self.store._record_payload(changed))
+            first = next(item for item in payload["records"] if item["title"] == "New first")
+            payload["records"] = [first, changed]
             with self.assertRaisesRegex(StoreError, "Record ID conflict"):
                 self.store.import_data(payload)
             self.assertEqual(self.store.search("should roll back"), [])
