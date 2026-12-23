@@ -196,7 +196,7 @@ class Store:
         return True
 
     def export_data(self) -> dict[str, Any]:
-        records = self.list_records(limit=500000)
+        records = [self._decode(row) for row in self.db.execute("SELECT * FROM records ORDER BY created_at DESC").fetchall()]
         return {
             "format": "claus0-export",
             "schema_version": SCHEMA_VERSION,
