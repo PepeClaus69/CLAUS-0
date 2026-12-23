@@ -6,7 +6,7 @@
 
 **A local-first memory and evidence ledger for people building with AI.**
 
-[Quick start](#quick-start) · [Capabilities](#what-it-does) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Capabilities](#what-it-does) · [Download](#download-v010) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 <sub>PEPECLAUS // OPEN INTELLIGENCE INITIATIVE // RELEASE 01</sub>
 
@@ -26,9 +26,20 @@ It is a small, inspectable foundation: a SQLite-backed knowledge store, source a
 
 ## Release status
 
-**CLAUS-0 v0.1.0 is a usable, tested local-first release.** The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The automated test matrix runs on Python 3.10–3.13. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
+**CLAUS-0 v0.1.0 is a usable, tested local-first release.** The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The automated test matrix targets Python 3.10–3.13 on Linux, macOS, and Windows. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
 
 This release is intentionally narrow and dependable. It is not presented as a completed AI model, autonomous agent, or peer-to-peer swarm.
+
+## Download v0.1.0
+
+The wheel and source distribution have been built and installed in clean environments. Download the GitHub Actions artifact named `claus-0-v0.1.0` from the [successful package build](https://github.com/PepeClaus69/CLAUS-0/actions/runs/51309996405).
+
+The artifact contains:
+
+- `claus_zero-0.1.0-py3-none-any.whl`
+- `claus_zero-0.1.0.tar.gz`
+
+GitHub retains this Actions artifact for 30 days. For the release description and publication steps, see [copy-ready v0.1.0 release notes](docs/RELEASE-NOTES-v0.1.0.md) and the [release checklist](docs/RELEASE.md). The Actions artifact is a build download, not a published GitHub Release.
 
 ## What it does
 
