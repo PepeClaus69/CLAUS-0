@@ -1,4 +1,6 @@
 import json
+import os
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -119,6 +121,26 @@ class StoreTests(unittest.TestCase):
         for operation in (self.store.get, self.store.delete):
             with self.subTest(operation=operation), self.assertRaises(StoreError):
                 operation(None)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX permission semantics")
+    def test_database_file_is_private_to_current_user(self):
+        self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
+
+    def test_claus_home_environment_override(self):
+        custom_home = Path(self.temp.name) / "custom-home"
+        previous = os.environ.get("CLAUS_HOME")
+        try:
+            os.environ["CLAUS_HOME"] = str(custom_home)
+            store = Store()
+            try:
+                self.assertEqual(store.path, custom_home / "memory.sqlite3")
+            finally:
+                store.close()
+        finally:
+            if previous is None:
+                os.environ.pop("CLAUS_HOME", None)
+            else:
+                os.environ["CLAUS_HOME"] = previous
 
     def test_search_rejects_invalid_query_kind_and_limit(self):
         for kwargs in ({"query": None}, {"query": "x", "kind": "unknown"},
