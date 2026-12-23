@@ -6,13 +6,17 @@ v0.1.1 is a packaging and release-maintenance update to the v0.1.0 local persist
 
 ## Release gates
 
-- [ ] Update package metadata and runtime version to 0.1.1.
-- [ ] Run the full Python 3.10–3.13 matrix on Linux, macOS, and Windows.
+- [ ] Confirm package metadata and runtime version are 0.1.1.
+- [ ] Run the release verification matrix: Python 3.10–3.13 on Ubuntu and Python 3.12 on Windows.
 - [ ] Build wheel and source distribution from the tested commit.
 - [ ] Install the wheel in a clean environment and run the full test suite.
 - [ ] Install the source distribution in a clean environment and verify the CLI.
 - [ ] Confirm artifact filenames and embedded package metadata both say 0.1.1.
 - [ ] Publish the GitHub Release with the exact verified artifacts and checksums.
+
+## Test coverage and platform scope
+
+The v0.1.1 release gate covers five environments: Ubuntu with Python 3.10, 3.11, 3.12, and 3.13; and Windows with Python 3.12. macOS is intentionally excluded from this release gate because runner availability delayed the release. No macOS compatibility claim is made from this matrix. macOS testing may be restored in a later workflow once reliable runner capacity is available.
 
 ## Expected distribution files
 
@@ -26,7 +30,7 @@ The workflow artifact is named `claus-0-v0.1.1`. Do not attach v0.1.0 files to t
 - Package version advanced to 0.1.1.
 - Release workflow artifact name versioned to match the package.
 - Release documentation and download guidance aligned to the new version.
-- Cross-platform matrix continues to target Python 3.10–3.13 on Linux, macOS, and Windows, with independent job visibility (`fail-fast: false`).
+- Release verification matrix scoped to five environments across Ubuntu and Windows, with independent job visibility (`fail-fast: false`).
 
 No new runtime feature is claimed in this maintenance release. The existing 25-test suite remains the acceptance baseline.
 
@@ -39,6 +43,7 @@ These are roadmap items, not shipped features or release blockers for this maint
 - Peer-to-peer synchronization and independent node coordination.
 - Semantic/vector retrieval and model integrations.
 - Additional independent reproduction and security review.
+- Restore macOS CI coverage when dependable runner availability is available.
 
 ## Scope and security boundaries
 
@@ -48,7 +53,7 @@ The audit chain is tamper-evident, not a digital signature. Database files and e
 
 ## Publication checklist
 
-1. Confirm the package job completed successfully after all matrix jobs passed.
+1. Confirm the package job completed successfully after all five matrix jobs passed.
 2. Download the artifact from that exact workflow run.
 3. Inspect wheel metadata and source distribution version.
 4. Install and smoke-test both distributions in clean environments.
