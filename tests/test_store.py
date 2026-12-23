@@ -88,6 +88,71 @@ class StoreTests(unittest.TestCase):
         with self.assertRaisesRegex(StoreError, "invalid tags"):
             self.store.import_data(payload)
 
+    def test_add_rejects_invalid_python_inputs(self):
+        invalid_calls = [
+            lambda: self.store.add(None, "body"),
+            lambda: self.store.add("title", None),
+            lambda: self.store.add("title", "body", confidence=True),
+            lambda: self.store.add("title", "body", confidence=float("nan")),
+            lambda: self.store.add("title", "body", tags="single-tag"),
+            lambda: self.store.add("title", "body", tags=[1]),
+            lambda: self.store.add("title", "body", metadata=[]),
+            lambda: self.store.add("title", "body", metadata={"bad": float("nan")}),
+            lambda: self.store.add("title", "body", source_uri=123),
+        ]
+        for call in invalid_calls:
+            with self.subTest(call=call), self.assertRaises(StoreError):
+                call()
+
+    def test_search_treats_sql_wildcards_as_literal_text(self):
+        self.store.add("Percent 100%", "literal wildcard")
+        self.store.add("Ordinary entry", "unrelated")
+        self.assertEqual(len(self.store.search("%")), 1)
+        self.assertEqual(len(self.store.search("_")), 0)
+
+    def test_search_rejects_invalid_query_kind_and_limit(self):
+        for kwargs in ({"query": None}, {"query": "x", "kind": "unknown"},
+                       {"query": "x", "limit": True}, {"query": "x", "limit": 501}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(StoreError):
+                self.store.search(**kwargs)
+
+    def test_import_rejects_non_object_and_non_finite_metadata(self):
+        with self.assertRaisesRegex(StoreError, "JSON object"):
+            self.store.import_data([])
+        payload = self.store.export_data()
+        payload["records"] = [{
+            "id": "id", "kind": "note", "title": "title", "content": "body",
+            "created_at": "now", "content_sha256": "0" * 64,
+            "metadata": {"nan": float("nan")}
+        }]
+        with self.assertRaises((StoreError, ValueError)):
+            self.store.import_data(payload)
+
+    def test_verify_reports_malformed_record_json_as_invalid(self):
+        record = self.store.add("A", "body")
+        self.store.db.execute("UPDATE records SET tags_json='not-json' WHERE id=?", (record["id"],))
+        self.store.db.commit()
+        result = self.store.verify()
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["scope"], "records")
+
+    def test_import_conflict_rolls_back_prior_records_in_same_batch(self):
+        existing = self.store.add("Existing", "local version")
+        other = Store(Path(self.temp.name) / "source.sqlite3")
+        try:
+            other.add("New first", "should roll back")
+            conflicting = other.add("Existing", "different version")
+            payload = other.export_data()
+            payload["records"][-1]["id"] = existing["id"]
+            from claus0.store import digest
+            changed = payload["records"][-1]
+            changed["content_sha256"] = digest(self.store._record_payload(changed))
+            with self.assertRaisesRegex(StoreError, "Record ID conflict"):
+                self.store.import_data(payload)
+            self.assertEqual(self.store.search("should roll back"), [])
+        finally:
+            other.close()
+
 
 if __name__ == "__main__":
     unittest.main()
