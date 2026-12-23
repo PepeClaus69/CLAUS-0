@@ -10,6 +10,8 @@
 
 <sub>PEPECLAUS // OPEN INTELLIGENCE INITIATIVE // RELEASE 01</sub>
 
+[![Tests](https://github.com/PepeClaus69/CLAUS-0/actions/workflows/tests.yml/badge.svg)](https://github.com/PepeClaus69/CLAUS-0/actions/workflows/tests.yml) [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 </div>
 
 ---
@@ -21,6 +23,12 @@ Useful project knowledge is scattered across conversations, terminals, documents
 CLAUS-0 gives that knowledge a portable local home.
 
 It is a small, inspectable foundation: a SQLite-backed knowledge store, source and confidence fields, a searchable CLI, portable export/import, and a tamper-evident activity chain. It does not call a model, transmit data, start a server, or require an account.
+
+## Release status
+
+**CLAUS-0 v0.1.0 is a usable, tested local-first release.** The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The automated test matrix runs on Python 3.10–3.13. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
+
+This release is intentionally narrow and dependable. It is not presented as a completed AI model, autonomous agent, or peer-to-peer swarm.
 
 ## What it does
 
