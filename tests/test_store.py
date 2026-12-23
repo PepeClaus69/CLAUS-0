@@ -2,6 +2,7 @@ import json
 import os
 import stat
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 from pathlib import Path
 
@@ -141,6 +142,38 @@ class StoreTests(unittest.TestCase):
                 os.environ.pop("CLAUS_HOME", None)
             else:
                 os.environ["CLAUS_HOME"] = previous
+
+    def test_export_import_round_trip_exceeds_search_page_limit(self):
+        for index in range(520):
+            self.store.add(f"Bulk record {index}", f"Payload {index}")
+        payload = self.store.export_data()
+        self.assertEqual(len(payload["records"]), 520)
+        other = Store(Path(self.temp.name) / "bulk-restore.sqlite3")
+        try:
+            self.assertEqual(other.import_data(payload), 520)
+            self.assertEqual(other.verify()["records_checked"], 520)
+        finally:
+            other.close()
+
+    def test_concurrent_independent_writers_do_not_lose_records_or_audit_events(self):
+        shared_path = Path(self.temp.name) / "concurrent.sqlite3"
+        bootstrap = Store(shared_path)
+        bootstrap.close()
+
+        def write_batch(worker_id):
+            with Store(shared_path) as worker:
+                for index in range(25):
+                    worker.add(f"worker-{worker_id}-{index}", f"payload {worker_id}:{index}")
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(write_batch, range(4)))
+
+        with Store(shared_path) as result:
+            self.assertEqual(len(result.list_records(limit=500)), 100)
+            verification = result.verify()
+            self.assertTrue(verification["valid"])
+            self.assertEqual(verification["records_checked"], 100)
+            self.assertEqual(verification["events_checked"], 100)
 
     def test_search_rejects_invalid_query_kind_and_limit(self):
         for kwargs in ({"query": None}, {"query": "x", "kind": "unknown"},
