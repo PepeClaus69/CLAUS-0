@@ -26,3 +26,34 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify installed CLI entry point
         run: claus --version
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build source and wheel distributions
+        run: |
+          python -m pip install build
+          python -m build --sdist --wheel --outdir dist
+      - name: Install and test built wheel in a clean environment
+        run: |
+          python -m venv .venv-wheel
+          .venv-wheel/bin/python -m pip install --no-deps dist/*.whl
+          .venv-wheel/bin/python -m unittest discover -s tests -v
+          .venv-wheel/bin/claus --version
+      - name: Install built source distribution in a clean environment
+        run: |
+          python -m venv .venv-sdist
+          .venv-sdist/bin/python -m pip install --no-deps dist/*.tar.gz
+          .venv-sdist/bin/claus --version
+      - name: Upload release package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: claus-0-v0.1.0
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
