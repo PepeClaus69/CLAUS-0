@@ -26,20 +26,20 @@ It is a small, inspectable foundation: a SQLite-backed knowledge store, source a
 
 ## Release status
 
-**CLAUS-0 v0.1.1 is the current release candidate for the local-first persistence and provenance core.** The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The release verification matrix covers Python 3.10–3.13 on Ubuntu and Python 3.12 on Windows. macOS is not included in this release gate. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
+**CLAUS-0 v0.1.1 has a verified build; GitHub Release publication is the remaining step.** The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The release verification matrix covers Python 3.10–3.13 on Ubuntu and Python 3.12 on Windows. macOS is not included in this release gate. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
 
 This release is intentionally narrow and dependable. It is not presented as a completed AI model, autonomous agent, or peer-to-peer swarm.
 
 ## Download v0.1.1
 
-The v0.1.1 wheel and source distribution will be published here only after the current Ubuntu and Windows test matrix and clean-environment package checks pass. Follow the [v0.1.1 package workflow](https://github.com/PepeClaus69/CLAUS-0/actions/workflows/tests.yml) for the verified build artifact.
+The v0.1.1 wheel and source distribution have been built by the passing [release verification run](https://github.com/PepeClaus69/CLAUS-0/actions/runs/51389112592). Download the exact verified packages from that run's artifact or from the GitHub Release once published.
 
 The artifact contains:
 
 - `claus_zero-0.1.1-py3-none-any.whl`
 - `claus_zero-0.1.1.tar.gz`
 
-GitHub retains this Actions artifact for 30 days. For release scope and pending work, see [v0.1.1 release notes](docs/RELEASE-NOTES-v0.1.1.md) and the [release checklist](docs/RELEASE.md). The Actions artifact is a build download, not a published GitHub Release.
+GitHub retains the Actions artifact for 30 days. For release scope and pending work, see [v0.1.1 release notes](docs/RELEASE-NOTES-v0.1.1.md) and the [release checklist](docs/RELEASE.md). The Actions artifact is a build download, not a published GitHub Release.
 
 ## What it does
 
