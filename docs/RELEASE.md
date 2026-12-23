@@ -1,80 +1,57 @@
-# Release checklist
+# CLAUS-0 v0.1.1 release checklist
 
-## CLAUS-0 v0.1.0
+## Release intent
 
-This is the first usable release of the local-first persistence and provenance core. It is deliberately narrower than the wider PepeClaus distributed-intelligence roadmap.
+v0.1.1 is a packaging and release-maintenance update to the v0.1.0 local persistence and provenance core. It does not claim new agent, model, swarm, or synchronization functionality.
 
-### Release contents
+## Release gates
 
-- [x] Python package and `claus` CLI (Python 3.10+)
-- [x] SQLite-backed local record store
-- [x] Notes, sources, decisions, experiments, and findings
-- [x] Search, list, show, delete, JSON export, and integrity-checked import
-- [x] Content hashes and hash-linked audit verification
-- [x] Strict input validation, import conflict detection, and transactional rollback
-- [x] Atomic export that refuses to overwrite the active database
-- [x] POSIX private permissions for default data directories and database files
-- [x] MIT license, security policy, architecture documentation, and contribution guide
-- [x] 25 automated tests, including bulk export/import and concurrent writer coverage
-- [x] Python 3.10–3.13 CI coverage; cross-platform matrix configured for Linux, macOS, and Windows
-- [x] Wheel and source distribution built and installed in clean environments
+- [ ] Update package metadata and runtime version to 0.1.1.
+- [ ] Run the full Python 3.10–3.13 matrix on Linux, macOS, and Windows.
+- [ ] Build wheel and source distribution from the tested commit.
+- [ ] Install the wheel in a clean environment and run the full test suite.
+- [ ] Install the source distribution in a clean environment and verify the CLI.
+- [ ] Confirm artifact filenames and embedded package metadata both say 0.1.1.
+- [ ] Publish the GitHub Release with the exact verified artifacts and checksums.
 
-### Download the built package
+## Expected distribution files
 
-A verified wheel and source distribution are available as the GitHub Actions artifact named `claus-0-v0.1.0` from this successful package workflow:
+- `claus_zero-0.1.1-py3-none-any.whl`
+- `claus_zero-0.1.1.tar.gz`
 
-https://github.com/PepeClaus69/CLAUS-0/actions/runs/51309996405
+The workflow artifact is named `claus-0-v0.1.1`. Do not attach v0.1.0 files to this release or rename old files to make them appear current.
 
-The artifact contains:
+## Changes from v0.1.0
 
-- `claus_zero-0.1.0-py3-none-any.whl`
-- `claus_zero-0.1.0.tar.gz`
+- Package version advanced to 0.1.1.
+- Release workflow artifact name versioned to match the package.
+- Release documentation and download guidance aligned to the new version.
+- Cross-platform matrix continues to target Python 3.10–3.13 on Linux, macOS, and Windows, with independent job visibility (`fail-fast: false`).
 
-The artifact is retained by GitHub for 30 days from the workflow run. The workflow will rebuild the package on subsequent successful pushes.
+No new runtime feature is claimed in this maintenance release. The existing 25-test suite remains the acceptance baseline.
 
-### Install from source
+## Pending after publication
 
-```bash
-git clone https://github.com/PepeClaus69/CLAUS-0.git
-cd CLAUS-0
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-claus --version
-```
+These are roadmap items, not shipped features or release blockers for this maintenance release:
 
-Windows PowerShell activation:
+- Signed audit checkpoints and externally anchored authenticity.
+- Local intelligence and agent integrations.
+- Peer-to-peer synchronization and independent node coordination.
+- Semantic/vector retrieval and model integrations.
+- Additional independent reproduction and security review.
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
+## Scope and security boundaries
 
-### Verify from a clean checkout
+The current release remains a local SQLite-backed persistence and provenance CLI. It does not include autonomous agents, model inference, peer-to-peer networking, remote execution, embeddings, vector search, signed audit checkpoints, or a hosted service.
 
-```bash
-python -m unittest discover -s tests -v
-claus add "Release smoke test" "CLAUS-0 is running locally." --kind note
-claus search "release smoke"
-claus verify
-claus export claus-backup.json
-```
+The audit chain is tamper-evident, not a digital signature. Database files and exports are not encrypted automatically.
 
-### Release publication
+## Publication checklist
 
-1. Confirm the latest `main` workflow is green, including the package job.
-2. Create tag `v0.1.0` on the verified `main` commit.
-3. Create a GitHub Release from that tag.
-4. Paste the contents of [RELEASE-NOTES-v0.1.0.md](RELEASE-NOTES-v0.1.0.md) into the release description.
-5. Attach the wheel and source distribution from the successful package workflow artifact if durable release assets are desired.
-
-The GitHub Actions artifact is a downloadable build artifact, not itself a published GitHub Release. A GitHub Release should only be marked published after the tag and release assets are attached.
-
-### Release boundaries
-
-This version does not ship model inference, agent orchestration, peer-to-peer networking, remote execution, embeddings, vector search, signed audit checkpoints, or a hosted service. Those capabilities must be implemented and independently tested before they are described as released.
-
-## Adversarial and first-run regression coverage
-
-The test suite exercises the actual CLI lifecycle from a clean temporary database: add, search, list, show, export, restore into a second database, verify, and delete. It also checks malformed API inputs, non-finite metadata, oversized confidence values, literal wildcard searches, Unicode case folding, conflicting import IDs, transaction rollback, tampered records, malformed stored JSON, and protection against exporting over the live database.
-
-The suite also round-trips 520 records (beyond the normal 500-result query page) and stress-tests 100 simultaneous writes from four independent SQLite connections. CI compiles the package and tests and invokes the installed `claus --version` entry point on supported Python versions.
+1. Confirm the package job completed successfully after all matrix jobs passed.
+2. Download the artifact from that exact workflow run.
+3. Inspect wheel metadata and source distribution version.
+4. Install and smoke-test both distributions in clean environments.
+5. Attach the correctly named files to GitHub Release `v0.1.1`.
+6. Include SHA-256 checksums in the release description.
+7. Verify the published assets are downloadable.
