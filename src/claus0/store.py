@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import sqlite3
 import uuid
@@ -20,7 +21,7 @@ def utc_now() -> str:
 
 
 def canonical_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
 def digest(value: str) -> str:
@@ -122,18 +123,42 @@ class Store:
             source_uri: str | None = None, source_label: str | None = None,
             confidence: float | None = None, tags: Iterable[str] = (),
             metadata: dict[str, Any] | None = None) -> dict[str, Any]:
+        if not isinstance(title, str) or not isinstance(content, str):
+            raise StoreError("Title and content must be text.")
         title, content = title.strip(), content.strip()
         if not title or not content:
             raise StoreError("Title and content must not be empty.")
-        if kind not in KINDS:
+        if not isinstance(kind, str) or kind not in KINDS:
             raise StoreError(f"Kind must be one of: {', '.join(sorted(KINDS))}.")
-        if confidence is not None and not 0.0 <= confidence <= 1.0:
-            raise StoreError("Confidence must be between 0.0 and 1.0.")
-        clean_tags = sorted({str(tag).strip() for tag in tags if str(tag).strip()})
+        if source_uri is not None and not isinstance(source_uri, str):
+            raise StoreError("Source URI must be text.")
+        if source_label is not None and not isinstance(source_label, str):
+            raise StoreError("Source label must be text.")
+        if confidence is not None and (
+            isinstance(confidence, bool) or not isinstance(confidence, (int, float))
+            or not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0
+        ):
+            raise StoreError("Confidence must be a finite number between 0.0 and 1.0.")
+        if isinstance(tags, (str, bytes)):
+            raise StoreError("Tags must be an iterable of text values, not a single string.")
+        try:
+            tag_values = list(tags)
+        except TypeError as exc:
+            raise StoreError("Tags must be an iterable of text values.") from exc
+        if not all(isinstance(tag, str) for tag in tag_values):
+            raise StoreError("Every tag must be text.")
+        clean_tags = sorted({tag.strip() for tag in tag_values if tag.strip()})
+        if metadata is not None and not isinstance(metadata, dict):
+            raise StoreError("Metadata must be a JSON object.")
+        clean_metadata = metadata if metadata is not None else {}
+        try:
+            canonical_json(clean_metadata)
+        except (TypeError, ValueError) as exc:
+            raise StoreError("Metadata must contain finite, JSON-serializable values.") from exc
         record = {
             "id": str(uuid.uuid4()), "kind": kind, "title": title, "content": content,
             "source_uri": source_uri, "source_label": source_label, "confidence": confidence,
-            "tags": clean_tags, "metadata": metadata or {}, "created_at": utc_now()
+            "tags": clean_tags, "metadata": clean_metadata, "created_at": utc_now()
         }
         record["content_sha256"] = digest(self._record_payload(record))
         with self.db:
@@ -157,8 +182,12 @@ class Store:
         return self._decode(row) if row else None
 
     def search(self, query: str, kind: str | None = None, limit: int = 20) -> list[dict[str, Any]]:
-        if limit < 1 or limit > 500:
-            raise StoreError("Limit must be between 1 and 500.")
+        if not isinstance(query, str):
+            raise StoreError("Search query must be text.")
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1 or limit > 500:
+            raise StoreError("Limit must be an integer between 1 and 500.")
+        if kind is not None and (not isinstance(kind, str) or kind not in KINDS):
+            raise StoreError(f"Kind must be one of: {', '.join(sorted(KINDS))}.")
         terms = [part for part in query.casefold().split() if part]
         if not terms:
             sql = "SELECT * FROM records"
@@ -169,7 +198,7 @@ class Store:
             sql += " ORDER BY created_at DESC LIMIT ?"
             params.append(limit)
         else:
-            clauses = ["(lower(title) LIKE ? OR lower(content) LIKE ? OR lower(tags_json) LIKE ?)"] * len(terms)
+            clauses = ["(instr(lower(title), lower(?)) > 0 OR instr(lower(content), lower(?)) > 0 OR instr(lower(tags_json), lower(?)) > 0)"] * len(terms)
             where = " AND ".join(clauses)
             params = []
             for term in terms:
@@ -205,7 +234,9 @@ class Store:
         }
 
     def import_data(self, data: dict[str, Any]) -> int:
-        if data.get("format") != "claus0-export" or data.get("schema_version") != SCHEMA_VERSION:
+        if not isinstance(data, dict):
+            raise StoreError("Export must be a JSON object.")
+        if data.get("format") != "claus0-export" or type(data.get("schema_version")) is not int or data.get("schema_version") != SCHEMA_VERSION:
             raise StoreError("Unrecognized export format or schema version.")
         records = data.get("records")
         if not isinstance(records, list):
@@ -232,7 +263,7 @@ class Store:
                 if clean["source_label"] is not None and not isinstance(clean["source_label"], str):
                     raise StoreError("Export contains an invalid source label.")
                 confidence = clean["confidence"]
-                if confidence is not None and (isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1):
+                if confidence is not None and (isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not math.isfinite(confidence) or not 0 <= confidence <= 1):
                     raise StoreError("Export contains invalid confidence.")
                 if not isinstance(clean["tags"], list) or not all(isinstance(tag, str) for tag in clean["tags"]):
                     raise StoreError("Export contains invalid tags.")
@@ -262,20 +293,27 @@ class Store:
     def verify(self) -> dict[str, Any]:
         records_checked = 0
         for row in self.db.execute("SELECT * FROM records"):
-            record = self._decode(row)
-            payload = self._record_payload(record)
-            if digest(payload) != record["content_sha256"]:
-                return {"valid": False, "scope": "records", "failed_id": record["id"], "records_checked": records_checked}
+            try:
+                record = self._decode(row)
+                payload = self._record_payload(record)
+                if digest(payload) != record["content_sha256"]:
+                    return {"valid": False, "scope": "records", "failed_id": record["id"], "records_checked": records_checked}
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return {"valid": False, "scope": "records", "failed_id": row["id"], "records_checked": records_checked}
             records_checked += 1
         previous = GENESIS
         events_checked = 0
         for row in self.db.execute("SELECT * FROM audit ORDER BY sequence"):
-            payload = {
-                "event_id": row["event_id"], "action": row["action"], "record_id": row["record_id"],
-                "occurred_at": row["occurred_at"], "payload": json.loads(row["payload_json"]),
-                "previous_hash": row["previous_hash"]
-            }
-            if row["previous_hash"] != previous or digest(canonical_json(payload)) != row["event_hash"]:
+            try:
+                payload = {
+                    "event_id": row["event_id"], "action": row["action"], "record_id": row["record_id"],
+                    "occurred_at": row["occurred_at"], "payload": json.loads(row["payload_json"]),
+                    "previous_hash": row["previous_hash"]
+                }
+                valid_hash = digest(canonical_json(payload)) == row["event_hash"]
+            except (TypeError, ValueError, json.JSONDecodeError):
+                valid_hash = False
+            if row["previous_hash"] != previous or not valid_hash:
                 return {"valid": False, "scope": "audit", "failed_sequence": row["sequence"], "records_checked": records_checked, "events_checked": events_checked}
             previous = row["event_hash"]
             events_checked += 1
