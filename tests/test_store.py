@@ -110,6 +110,15 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(len(self.store.search("%")), 1)
         self.assertEqual(len(self.store.search("_")), 0)
 
+    def test_search_uses_unicode_casefold(self):
+        self.store.add("Straße research", "Unicode case folding")
+        self.assertEqual(len(self.store.search("STRASSE")), 1)
+
+    def test_get_and_delete_reject_invalid_record_ids(self):
+        for operation in (self.store.get, self.store.delete):
+            with self.subTest(operation=operation), self.assertRaises(StoreError):
+                operation(None)
+
     def test_search_rejects_invalid_query_kind_and_limit(self):
         for kwargs in ({"query": None}, {"query": "x", "kind": "unknown"},
                        {"query": "x", "limit": True}, {"query": "x", "limit": 501}):
