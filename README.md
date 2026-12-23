@@ -26,7 +26,7 @@ It is a small, inspectable foundation: a SQLite-backed knowledge store, source a
 
 ## Release status
 
-**CLAUS-0 v0.1.1 is the current release candidate for the local-first persistence and provenance core.** The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The automated test matrix targets Python 3.10–3.13 on Linux, macOS, and Windows. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
+**CLAUS-0 v0.1.1 is the current release candidate for the local-first persistence and provenance core.** The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The automated test matrix currently covers Python 3.10–3.13 on Ubuntu, plus Python 3.12 on macOS and Windows. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
 
 This release is intentionally narrow and dependable. It is not presented as a completed AI model, autonomous agent, or peer-to-peer swarm.
 

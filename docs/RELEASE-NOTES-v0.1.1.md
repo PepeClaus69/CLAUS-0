@@ -7,7 +7,7 @@ A packaging and release-maintenance update to the PepeClaus local-first persiste
 - Advances the Python package version to 0.1.1.
 - Aligns the CI artifact name and public download documentation with the package version.
 - Retains the existing local SQLite store, CLI, provenance fields, JSON export/import, and tamper-evident audit ledger.
-- Continues the Python 3.10–3.13 Linux, macOS, and Windows test matrix.
+- Continues the current matrix: Python 3.10–3.13 on Ubuntu, plus Python 3.12 on macOS and Windows.
 - No new runtime feature is claimed in this maintenance release.
 
 ## Downloads

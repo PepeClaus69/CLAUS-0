@@ -8,7 +8,7 @@ Packaging and release-maintenance update.
 
 - Advance package metadata and runtime version to 0.1.1.
 - Align CI artifact naming and release documentation with the package version.
-- Preserve the existing 25-test functional baseline and Python 3.10–3.13 cross-platform matrix.
+- Preserve the existing 25-test functional baseline and the current matrix: Python 3.10–3.13 on Ubuntu, plus Python 3.12 on macOS and Windows.
 - No new runtime feature is claimed in this maintenance release.
 
 
