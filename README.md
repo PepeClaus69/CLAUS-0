@@ -36,8 +36,8 @@ The v0.1.1 wheel and source distribution will be published here only after the c
 
 The artifact contains:
 
-- `claus_zero-0.1.0-py3-none-any.whl`
-- `claus_zero-0.1.0.tar.gz`
+- `claus_zero-0.1.1-py3-none-any.whl`
+- `claus_zero-0.1.1.tar.gz`
 
 GitHub retains this Actions artifact for 30 days. For release scope and pending work, see [v0.1.1 release notes](docs/RELEASE-NOTES-v0.1.1.md) and the [release checklist](docs/RELEASE.md). The Actions artifact is a build download, not a published GitHub Release.
 
