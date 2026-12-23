@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "claus-zero"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local-first persistent project intelligence with evidence provenance and a tamper-evident activity ledger."
 readme = "README.md"
 requires-python = ">=3.10"
