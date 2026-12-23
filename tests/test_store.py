@@ -125,7 +125,7 @@ class StoreTests(unittest.TestCase):
             "created_at": "now", "content_sha256": "0" * 64,
             "metadata": {"nan": float("nan")}
         }]
-        with self.assertRaises((StoreError, ValueError)):
+        with self.assertRaisesRegex(StoreError, "non-JSON metadata"):
             self.store.import_data(payload)
 
     def test_verify_reports_malformed_record_json_as_invalid(self):
@@ -141,11 +141,11 @@ class StoreTests(unittest.TestCase):
         other = Store(Path(self.temp.name) / "source.sqlite3")
         try:
             other.add("New first", "should roll back")
-            conflicting = other.add("Existing", "different version")
+            other.add("Existing", "different version")
             payload = other.export_data()
-            payload["records"][-1]["id"] = existing["id"]
+            changed = next(item for item in payload["records"] if item["title"] == "Existing")
+            changed["id"] = existing["id"]
             from claus0.store import digest
-            changed = payload["records"][-1]
             changed["content_sha256"] = digest(self.store._record_payload(changed))
             with self.assertRaisesRegex(StoreError, "Record ID conflict"):
                 self.store.import_data(payload)
