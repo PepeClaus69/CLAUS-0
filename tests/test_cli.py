@@ -80,6 +80,15 @@ class CliTests(unittest.TestCase):
         with self.assertRaises(json.JSONDecodeError):
             run(args)
 
+    def test_export_refuses_to_overwrite_live_database(self):
+        args = self.parser.parse_args(["--db", str(self.db), "export", str(self.db)])
+        with self.assertRaisesRegex(ValueError, "cannot be the active database"):
+            run(args)
+        # The original database remains readable after the refused operation.
+        args = self.parser.parse_args(["--db", str(self.db), "verify"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(run(args), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
