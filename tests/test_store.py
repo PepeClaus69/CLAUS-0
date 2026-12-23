@@ -72,6 +72,22 @@ class StoreTests(unittest.TestCase):
         self.store.db.commit()
         self.assertFalse(self.store.verify()["valid"])
 
+    def test_import_rejects_conflicting_existing_record_id(self):
+        record = self.store.add("Original", "trusted content")
+        payload = self.store.export_data()
+        payload["records"][0]["title"] = "Changed title"
+        from claus0.store import digest
+        payload["records"][0]["content_sha256"] = digest(self.store._record_payload(payload["records"][0]))
+        with self.assertRaisesRegex(StoreError, "Record ID conflict"):
+            self.store.import_data(payload)
+
+    def test_import_rejects_malformed_tags(self):
+        record = self.store.add("Original", "trusted content")
+        payload = self.store.export_data()
+        payload["records"][0]["tags"] = "not-a-list"
+        with self.assertRaisesRegex(StoreError, "invalid tags"):
+            self.store.import_data(payload)
+
 
 if __name__ == "__main__":
     unittest.main()
