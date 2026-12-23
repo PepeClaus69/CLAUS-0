@@ -43,6 +43,11 @@ class Store:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path)
         self.db.row_factory = sqlite3.Row
+        self.db.create_function(
+            "casefold", 1,
+            lambda value: value.casefold() if isinstance(value, str) else "",
+            deterministic=True,
+        )
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.execute("PRAGMA journal_mode = WAL")
         self.db.execute("PRAGMA busy_timeout = 5000")
@@ -178,6 +183,8 @@ class Store:
         return result
 
     def get(self, record_id: str) -> dict[str, Any] | None:
+        if not isinstance(record_id, str) or not record_id:
+            raise StoreError("Record ID must be non-empty text.")
         row = self.db.execute("SELECT * FROM records WHERE id=?", (record_id,)).fetchone()
         return self._decode(row) if row else None
 
@@ -198,7 +205,7 @@ class Store:
             sql += " ORDER BY created_at DESC LIMIT ?"
             params.append(limit)
         else:
-            clauses = ["(instr(lower(title), lower(?)) > 0 OR instr(lower(content), lower(?)) > 0 OR instr(lower(tags_json), lower(?)) > 0)"] * len(terms)
+            clauses = ["(instr(casefold(title), ?) > 0 OR instr(casefold(content), ?) > 0 OR instr(casefold(tags_json), ?) > 0)"] * len(terms)
             where = " AND ".join(clauses)
             params = []
             for term in terms:
@@ -214,6 +221,8 @@ class Store:
         return self.search("", kind=kind, limit=limit)
 
     def delete(self, record_id: str) -> bool:
+        if not isinstance(record_id, str) or not record_id:
+            raise StoreError("Record ID must be non-empty text.")
         with self.db:
             row = self.db.execute("SELECT id,kind FROM records WHERE id=?", (record_id,)).fetchone()
             if row is None:
