@@ -33,14 +33,19 @@ class StoreError(ValueError):
 
 class Store:
     def __init__(self, path: str | Path | None = None):
-        default = Path(os.environ.get("CLAUS_HOME", Path.home() / ".local" / "share" / "claus-0"))
+        home_override = os.environ.get("CLAUS_HOME")
+        default = Path(home_override).expanduser() if home_override else Path.home() / ".local" / "share" / "claus-0"
         if path is None:
             default.mkdir(parents=True, exist_ok=True)
+            if os.name == "posix":
+                os.chmod(default, 0o700)
             self.path = default / "memory.sqlite3"
         else:
             self.path = Path(path).expanduser()
             self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path)
+        if os.name == "posix":
+            os.chmod(self.path, 0o600)
         self.db.row_factory = sqlite3.Row
         self.db.create_function(
             "casefold", 1,
