@@ -94,6 +94,7 @@ class StoreTests(unittest.TestCase):
             lambda: self.store.add("title", None),
             lambda: self.store.add("title", "body", confidence=True),
             lambda: self.store.add("title", "body", confidence=float("nan")),
+            lambda: self.store.add("title", "body", confidence=10 ** 10000),
             lambda: self.store.add("title", "body", tags="single-tag"),
             lambda: self.store.add("title", "body", tags=[1]),
             lambda: self.store.add("title", "body", metadata=[]),
