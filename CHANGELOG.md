@@ -15,7 +15,7 @@ First usable public release of the local-first persistence and provenance core.
 - Private POSIX database and default data-directory permissions.
 - SHA-256 content hashes and a hash-linked activity ledger.
 - Local deletion with audit events that do not retain deleted record content.
-- 23 first-run and adversarial regression tests, plus an automated Python 3.10–3.13 matrix, compile check, and installed CLI smoke test.
+- 25 first-run, adversarial, bulk-data, and concurrent-writer regression tests, plus an automated Python 3.10–3.13 matrix, compile check, and installed CLI smoke test.
 - No third-party runtime dependencies, model API, account, hosted service, telemetry, or background network calls.
 
 ### Known boundaries
