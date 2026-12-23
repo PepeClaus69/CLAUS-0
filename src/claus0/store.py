@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import sqlite3
 import uuid
@@ -141,7 +140,7 @@ class Store:
             raise StoreError("Source label must be text.")
         if confidence is not None and (
             isinstance(confidence, bool) or not isinstance(confidence, (int, float))
-            or not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0
+            or not 0.0 <= confidence <= 1.0
         ):
             raise StoreError("Confidence must be a finite number between 0.0 and 1.0.")
         if isinstance(tags, (str, bytes)):
@@ -271,7 +270,7 @@ class Store:
                 if clean["source_label"] is not None and not isinstance(clean["source_label"], str):
                     raise StoreError("Export contains an invalid source label.")
                 confidence = clean["confidence"]
-                if confidence is not None and (isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not math.isfinite(confidence) or not 0 <= confidence <= 1):
+                if confidence is not None and (isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1):
                     raise StoreError("Export contains invalid confidence.")
                 if not isinstance(clean["tags"], list) or not all(isinstance(tag, str) for tag in clean["tags"]):
                     raise StoreError("Export contains invalid tags.")
