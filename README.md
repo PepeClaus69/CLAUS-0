@@ -26,7 +26,7 @@ It is a small, inspectable foundation: a SQLite-backed knowledge store, source a
 
 ## Release status
 
-**CLAUS-0 v0.1.1 has a verified build; GitHub Release publication is the remaining step.** The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The release verification matrix covers Python 3.10–3.13 on Ubuntu and Python 3.12 on Windows. macOS is not included in this release gate. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
+**CLAUS-0 v0.1.1 is published as a GitHub Release**, with a verified build, wheel, and source distribution. The CLI, SQLite storage, record search, source provenance, JSON backup/restore, and integrity verification are implemented. The release verification matrix covers Python 3.10–3.13 on Ubuntu and Python 3.12 on Windows. macOS is not included in this release gate. See [release notes](CHANGELOG.md) and the [release checklist](docs/RELEASE.md).
 
 This release is intentionally narrow and dependable. It is not presented as a completed AI model, autonomous agent, or peer-to-peer swarm.
 
