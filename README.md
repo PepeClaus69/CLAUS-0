@@ -32,7 +32,7 @@ This release is intentionally narrow and dependable. It is not presented as a co
 
 ## Download v0.1.1
 
-The v0.1.1 wheel and source distribution have been built by the passing [release verification run](https://github.com/PepeClaus69/CLAUS-0/actions/runs/51389112592). Download the exact verified packages from that run's artifact or from the GitHub Release once published.
+The v0.1.1 wheel and source distribution are published as [GitHub Release assets](https://github.com/PepeClaus69/CLAUS-0/releases/tag/v0.1.1). The release verification run is available [here](https://github.com/PepeClaus69/CLAUS-0/actions/runs/51389112592).
 
 The artifact contains:
 
