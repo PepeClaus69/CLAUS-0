@@ -138,6 +138,6 @@ No network access or model API is required for the test suite.
 
 CLAUS-0 is the first technical release in the PepeClaus open-source program. The umbrella mission and release sequence live at [Pepe-Claus](https://github.com/PepeClaus69/Pepe-Claus).
 
-No token is required. No subscription is required. No hosted service is required.
+No purchase is required. No subscription is required. No hosted service is required.
 
 **Take the technology. Run it yourself. Fork it. Improve it. Give it forward.**
