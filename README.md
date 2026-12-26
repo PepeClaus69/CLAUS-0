@@ -141,3 +141,14 @@ CLAUS-0 is the first technical release in the PepeClaus open-source program. The
 No purchase is required. No subscription is required. No hosted service is required.
 
 **Take the technology. Run it yourself. Fork it. Improve it. Give it forward.**
+
+
+---
+
+## Historical account closeout
+
+**Status:** This repository is preserved as a historical source project. The PepeClaus identity was a secondary holiday-alt / holiday-gauntlet campaign identity and is retired as the active creator identity. The creator's primary public identity is [HuffmanMainNode](https://github.com/HuffmanMainNode). This fork is part of a documentation-only transition proposal; it is not a declaration that this repository has been transferred, renamed, archived, or placed under ongoing maintenance.
+
+Repository-specific state at closeout: v0.1.1 is documented as a published GitHub Release, with the CLI, SQLite persistence, source provenance, JSON export/import, and hash-chain verification described above. The project is a deliberately narrow local memory and evidence ledger; it is not an autonomous agent, model, swarm, or hosted synchronization service. This closeout does not withdraw the existing release or change its artifacts.
+
+The original PepeClaus roadmap was not fully published as planned. The current independent movement is [GateSmashers](https://github.com/HuffmanMainNode/GateSmashers); it is not represented as a direct code successor to this repository. No direct successor is designated for this repository by this notice. The original source repository remains at its existing URL unless its owner separately approves a transfer or rename. This README does not create a Git transport redirect.
