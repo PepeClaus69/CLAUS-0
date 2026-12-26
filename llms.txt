@@ -1,0 +1,7 @@
+# CLAUS-0 project reference
+
+Status: historical source project. README documents v0.1.1 as a published GitHub Release. Scope: local SQLite memory/evidence ledger, searchable CLI, provenance, JSON backup/restore, hash-chain integrity checks. Not an autonomous agent, model, swarm, hosted sync service, or signed audit system.
+
+Identity: PepeClaus was a secondary holiday-alt / holiday-gauntlet campaign identity, now retired as active identity. Primary creator: https://github.com/HuffmanMainNode
+
+No direct successor is designated. GateSmashers (https://github.com/HuffmanMainNode/GateSmashers) is an independent movement, not a claimed code successor. Original source: https://github.com/PepeClaus69/CLAUS-0
